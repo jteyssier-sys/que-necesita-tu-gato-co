@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<!--
+==========================================================================
+ LANDING GATOS · PUPPIS COLOMBIA  —  versión IFRAME (VTEX)
+ Versión CO (02/12/2026) a partir de la AR (commit 3f8a382): dominio puppis.com.co,
+ tuteo y vocabulario CO (arenero/arena, apartamento, nevera, báscula, trasteo),
+ WhatsApp +57 305 818 2491, Puppis Club = /club-beneficios, Sucursales = /nuestras-sucursales,
+ sin promesa de envío en el día. Colecciones mapeadas al árbol de categorías CO.
+ Diseño: Figma "Untitled" (node 1:2) · desktop 1440 + mobile 390
+==========================================================================
+
+ CÓMO VIVE
+   Se publica en GitHub Pages (mismo esquema que /puppis-club y
+   /formas-de-entrega) y se embebe en puppis.com.co/que-necesita-tu-gato con un iframe.
+   Es una página NUEVA: no reemplaza a /gato (que sigue igual).
+   Las imágenes van en la carpeta img/ al lado de este archivo.
+
+ LO QUE YA RESUELVE PARA EL IFRAME
+   · Sin header, breadcrumb ni footer: los pone VTEX.
+   · robots "noindex, indexifembedded": Google no indexa la URL de GitHub
+     suelta, pero sí el contenido cuando está embebido en puppis.com.co.
+   · Todo link externo se abre en la ventana padre (target="_top"),
+     salvo WhatsApp que abre pestaña nueva.
+   · Altura automática: avisa la altura al padre por postMessage.
+   · Scroll a secciones (chips): pide al padre que scrollee.
+
+ SNIPPET PARA EL PADRE (VTEX) — reemplazar "iframe-gatos" por el id real
+   <script>
+   window.addEventListener('message', function (e) {
+     var f = document.getElementById('iframe-gatos');
+     if (!f || !e.data) return;
+     if (e.data.type === 'puppis-gatos:height') f.style.height = e.data.height + 'px';
+     if (e.data.type === 'puppis-gatos:scroll') {
+       var y = f.getBoundingClientRect().top + window.pageYOffset + e.data.top - 90; // 90 = alto header sticky
+       window.scrollTo({ top: y, behavior: 'smooth' });
+     }
+   });
+   </script>
+
+ ANTES DE PUBLICAR
+   1. Buscar "TODO:" en este archivo (links reales, copy a confirmar).
+   2. SEO: en la página nativa de VTEX (/que-necesita-tu-gato) poner H1, title, meta y el
+      JSON-LD de FAQ. Dentro del iframe NO suman para puppis.com.co.
+==========================================================================
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, indexifembedded">
+<title>¿Qué necesita tu gato? Alimento y cuidados por etapa | Puppis</title>
+<meta name="description" content="Urinario, esterilizado, sobrepeso, bolas de pelo, gatito o senior: elige la situación de tu gato y te decimos qué darle, con aval veterinario.">
+<link rel="canonical" href="https://www.puppis.com.co/que-necesita-tu-gato">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --yellow:#ffd100;
+    --yellow-soft:#f7d672;
+    --yellow-card:#fad972;
+    --blue:#3f7cba;
+    --blue-dark:#194f90;
+    --blue-light:#a9c4e4;
+    --coral:#f47c73;
+    --coral-btn:rgba(247,127,127,.95);
+    --green-wa:#1fc05b;
+    --ink:#1f3554;
+    --text:#44546a;
+    --text-card:#5c5230;
+    --bg-soft:#eef2fb;
+    --bg-capture:#e4e8f2;
+    --bg-light:#f6f8fd;
+    --line:#e7ecf5;
+    --white:#ffffff;
+    --radius:18px;
+    --radius-sm:12px;
+    --radius-lg:24px;
+    --shadow:0 12px 30px rgba(25,79,144,.08);
+    --shadow-soft:0 6px 18px rgba(25,79,144,.06);
+    --maxw:1120px;
+  }
+
+  /* ---------- BASE ---------- */
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ display:flow-root; } /* evita que el margen del último bloque se escape del body y no se cuente en la altura */
+  body{ overflow-x:clip; } /* clip y no hidden: hidden convierte al body en contenedor con scroll propio y aparece una barra dentro del iframe */
+  main{ overflow-x:clip; }
+  .hero-cat,.need-cat,.why-cat,.mix-bowl{ height:auto; max-width:none; }
+  body{
+    font-family:Nunito,system-ui,-apple-system,sans-serif;
+    color:var(--text); background:var(--white);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  img{ max-width:100%; display:block; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ margin:0; padding:0; list-style:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  p{ margin:0; }
+
+  .container{ width:100%; max-width:var(--maxw); margin:0 auto; padding:0 24px; position:relative; }
+  .center{ text-align:center; }
+  .mobile-only{ display:none; }
+
+  h1,h2,h3,h4{ font-family:Nunito,sans-serif; font-weight:900; line-height:1.1; margin:0; color:var(--blue); letter-spacing:-.5px; }
+  .text-blue-dark{ color:var(--blue-dark); }
+  .text-yellow{ color:var(--yellow-soft); }
+
+  .section-title{ font-weight:900; font-size:clamp(1.8rem,4vw,2.6rem); line-height:1.1; color:var(--blue); letter-spacing:-.5px; }
+  .section-sub{ margin-top:16px; font-size:clamp(1rem,1.6vw,1.15rem); color:var(--blue); max-width:640px; }
+  .section-sub.center{ margin-left:auto; margin-right:auto; }
+  .section-head{ max-width:720px; margin:0 0 44px; }
+  .section-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    display:inline-block; font-weight:900; letter-spacing:.5px; text-align:center;
+    border-radius:999px; border:2px solid transparent; cursor:pointer;
+    transition:transform .15s, box-shadow .15s, background .15s, color .15s;
+  }
+  .btn-primary{ background:var(--yellow-soft); color:var(--blue-dark); padding:16px 36px; font-size:1.05rem; box-shadow:0 3px 5px rgba(63,124,186,.38); }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 5px rgba(244,124,115,.25); }
+  .btn-outline{ background:var(--white); color:var(--blue); border-color:var(--blue); padding:17px 26px; font-size:.95rem; }
+  .btn-outline:hover{ background:var(--blue); color:var(--white); }
+  .btn-sm{ padding:13px 24px; font-size:.92rem; }
+
+  /* ---------- REVEAL ---------- */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; }
+  .reveal.is-visible{ opacity:1; transform:none; }
+  .no-js .reveal{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+  section{ padding:70px 0 80px; position:relative; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    color:var(--white); overflow:hidden;
+    background:var(--blue-dark) url("img/hero-bg.webp") center top/cover no-repeat;
+    min-height:390px; padding:84px 0 130px;
+  }
+  .hero::after{
+    content:""; position:absolute; z-index:2; left:0; bottom:-1px; width:100%; height:70px;
+    background:var(--white); border-radius:24px 24px 0 0; /* rectángulo blanco con esquinas redondeadas, borde superior recto */
+  }
+  .hero__eyebrow{ display:block; font-weight:800; font-size:1.25rem; line-height:1.02; margin-bottom:18px; }
+  .hero__title{ font-weight:900; font-size:clamp(2.1rem,5vw,3.4rem); line-height:1.08; letter-spacing:-1px; color:var(--white); }
+
+  /* Gato bengala: cuelga del hero sobre el selector */
+  .hero-cat{
+    position:absolute; z-index:3; pointer-events:none;
+    width:640px; left:calc(50% + 50px); top:-329px; transform:scaleX(-1);
+  }
+
+  /* ---------- SELECTOR (chips) ---------- */
+  .needs-select{ padding:40px 0 8px; }
+  .needs-select .section-sub{ max-width:504px; }
+  .chips{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin:48px 0 0; position:relative; z-index:2; }
+  .chip{
+    background:var(--bg-soft); border:2px solid transparent; border-radius:var(--radius);
+    padding:26px 14px 24px; text-align:center; box-shadow:var(--shadow-soft);
+    transition:border-color .18s, transform .18s, background .18s;
+  }
+  .chip .tile{
+    width:54px; height:54px; margin:0 auto; background:var(--white); border-radius:14px;
+    box-shadow:var(--shadow-soft); display:grid; place-items:center;
+  }
+  .chip .tile img{ max-width:none; }
+  .chip .t{ display:block; font-weight:900; color:var(--blue-dark); font-size:1.05rem; margin-top:18px; line-height:1.2; }
+  .chip .s{ display:block; font-size:.88rem; color:var(--text); margin-top:6px; }
+  .chip:hover{ border-color:var(--blue); transform:translateY(-3px); }
+  .chip.is-active{ background:var(--yellow-soft); border-color:var(--yellow-soft); }
+  .chip.is-active .s{ color:var(--ink); }
+  .dots{ display:none; }
+
+  /* ---------- MÓDULOS DE NECESIDAD ---------- */
+  .need-modules{ padding:48px 0 70px; }
+  .need-panel{
+    position:relative; background:var(--bg-soft); border-radius:var(--radius-lg);
+    padding:44px 44px 40px; box-shadow:var(--shadow-soft);
+  }
+  .need-cat{ position:absolute; width:588px; left:calc(100% - 413px); top:-63px; pointer-events:none; z-index:1; }
+  .need-txt{ max-width:640px; position:relative; z-index:2; }
+  .need-txt h2{ font-size:clamp(1.5rem,3vw,2.1rem); }
+  .need-txt > p{ font-size:1.05rem; line-height:1.55; margin-top:14px; }
+  .vet-badge{
+    display:inline-block; background:var(--white); border-radius:999px; padding:9px 26px;
+    font-size:.85rem; color:var(--blue-dark); font-weight:800; margin:20px 0 16px; box-shadow:var(--shadow-soft);
+  }
+  .check-list{ display:flex; flex-direction:column; gap:12px; }
+  .need-txt .check-list{ margin-top:20px; } /* reemplaza el aire que daba el badge 'Recomendado por el equipo veterinario' (sacado 30/11) */
+  .check-list li{ font-size:1rem; padding-left:32px; position:relative; line-height:1.5; }
+  .check-list li::before,
+  .mix-benef .ok{
+    content:""; position:absolute; left:0; top:2px; width:20px; height:20px; border-radius:50%;
+    background:var(--blue) url("img/ico-check.svg") center/13px no-repeat;
+  }
+  .check-list b{ color:var(--blue-dark); font-weight:900; }
+  .micro-faq{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:36px; position:relative; z-index:2; }
+  .micro-faq div{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; font-size:.92rem; line-height:1.55; box-shadow:var(--shadow-soft); min-height:149px;
+  }
+  .micro-faq b{ color:var(--blue-dark); display:block; margin-bottom:8px; font-size:1rem; font-weight:900; line-height:1.55; }
+  .need-ctas{ margin-top:30px; }
+
+  /* ---------- MIX FEEDING ---------- */
+  .mix{ padding:60px 0 80px; }
+  .mix-head{ text-align:center; }
+  .guia{
+    display:inline-block; color:var(--blue); font-weight:800; font-size:1.375rem; line-height:1.2;
+    padding-bottom:10px; border-bottom:1px solid var(--blue); margin-bottom:22px;
+  }
+  .mix-band{
+    position:relative; display:flex; min-height:392px; margin:48px auto 0; max-width:var(--maxw);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow);
+  }
+  .mix-lado{ flex:1; padding:40px 44px; display:flex; flex-direction:column; justify-content:center; }
+  .mix-hum{ background:var(--blue-dark); border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
+  .mix-sec{ background:var(--yellow-soft); border-radius:0 var(--radius-lg) var(--radius-lg) 0; }
+  .mix-cab{
+    align-self:flex-start; font-size:.78rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase;
+    background:rgba(255,255,255,.22); color:var(--white); padding:7px 18px; border-radius:999px; margin-bottom:20px;
+  }
+  .mix-sec .mix-cab{ background:var(--white); color:var(--blue-dark); }
+  .mix-benef{
+    position:relative; background:var(--white); border-radius:var(--radius-sm); padding:14px 18px 14px 50px;
+    font-size:.92rem; margin:8px 0; width:100%; max-width:382px; line-height:1.45; min-height:70px;
+  }
+  .mix-benef .ok{ left:18px; top:15px; }
+  .mix-benef b{ color:var(--blue-dark); font-weight:900; }
+  .mix-centro{ flex:0 0 180px; background:linear-gradient(90deg,var(--blue-dark) 50%,var(--yellow-soft) 50%); }
+  .mix-bowl{ position:absolute; width:447px; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; }
+  .mix-foot{ display:flex; gap:16px; justify-content:center; padding-top:40px; flex-wrap:wrap; }
+  .mix-foot .btn-primary{ padding:17px 36px; }
+
+  /* ---------- BANDA WHATSAPP ---------- */
+  .wa-band{ padding:0; }
+  .wa-band__inner{
+    background:var(--blue-dark) url("img/banda-whatsapp-bg.webp") center/cover no-repeat;
+    min-height:202px; display:flex; align-items:center; justify-content:center; gap:110px; padding:30px 24px;
+  }
+  .wa-band h2{ color:var(--yellow-card); font-size:2.6rem; line-height:1.1; }
+  .wa-band__cta{ text-align:center; }
+  .wa-band__cta p{ color:var(--white); font-weight:900; font-size:1.25rem; margin-bottom:14px; }
+  .btn-wa{ background:var(--green-wa); color:var(--white); font-size:1.25rem; padding:19px 46px; box-shadow:0 3px 5px rgba(63,124,186,.38); }
+  .btn-wa:hover{ background:#19a94f; transform:translateY(-1px); }
+
+  /* ---------- POR QUÉ PUPPIS ---------- */
+  .why{ padding:46px 0 70px; }
+  @media (min-width:1241px){ .why{ padding-bottom:150px; } } /* deja lugar al gato siamés, que ahora cierra la landing */
+  .why .container{ max-width:1180px; }
+  .why-title{ text-align:center; color:var(--blue-dark); font-size:2.125rem; line-height:1.15; }
+  .why-cat{ position:absolute; width:553px; left:-537px; top:-52px; pointer-events:none; transform:scaleX(-1); }
+  .why-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:32px; }
+  .why-card{
+    background:var(--yellow-card); border-radius:16px; min-height:166px; padding:24px 12px 20px;
+    text-align:center; display:flex; flex-direction:column; align-items:center;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  a.why-card:hover{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(26,72,140,.15); }
+  a.why-card:focus-visible{ outline:3px solid var(--blue-dark); outline-offset:2px; }
+  .why-ic{ width:57px; height:57px; position:relative; margin-bottom:8px; }
+  .why-ic--circle{ background:var(--blue-light); border-radius:50%; }
+  .why-ic--programado span{ position:absolute; left:10px; top:11px; width:36px; height:33px; overflow:hidden; }
+  .why-ic--programado img{ position:absolute; left:-30.8px; top:-30.8px; width:138.8px; height:135.8px; max-width:none; }
+  .why-ic--club img{ width:66px; height:59px; max-width:none; margin-left:-4.5px; margin-top:-1px; }
+  .why-card b{ display:block; font-weight:900; font-size:.906rem; color:var(--blue-dark); line-height:1.38; }
+  .why-card p{ font-size:.75rem; color:var(--text-card); margin-top:4px; line-height:1.33; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1240px){
+    .why-cat{ display:none; }
+    .need-cat{ width:440px; left:calc(100% - 300px); top:-40px; }
+  }
+  @media (max-width:1100px){
+    .hero-cat{ width:588px; left:auto; right:-72px; top:-310px; }
+    .need-cat{ display:none; }
+    .wa-band__inner{ gap:50px; }
+  }
+  @media (max-width:960px){
+    .hero-cat{ width:420px; right:-50px; top:-241px; }
+    .chips{ grid-template-columns:repeat(2,1fr); }
+    .why-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:800px){
+    .hero-cat{ width:360px; right:-40px; top:-217px; }
+    .mix-band{ flex-direction:column; }
+    .mix-hum{ border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding-bottom:110px; }
+    .mix-sec{ border-radius:0 0 var(--radius-lg) var(--radius-lg); padding-top:110px; }
+    .mix-centro{ display:none; }
+    .mix-bowl{ width:220px; }
+    .mix-lado{ align-items:stretch; }
+    .mix-benef{ max-width:none; }
+  }
+  @media (max-width:600px){
+    .container{ padding:0 18px; }
+    .mobile-only{ display:inline; }
+    section{ padding:44px 0 52px; }
+
+    /* hero: sin curva, gato a la derecha */
+    .hero{ min-height:240px; padding:52px 0 70px; background-size:auto 113%; background-position:22% top; }
+    .hero::after{ display:none; }
+    .hero__eyebrow{ font-size:.9rem; margin-bottom:10px; }
+    .hero__title{ font-size:2rem; }
+    .hero-cat{ width:325px; left:128px; right:auto; top:-148px; }
+
+    .needs-select{ padding:36px 0 0; }
+    .needs-select .section-head{ text-align:left; margin-bottom:0; }
+    .needs-select .section-title{ max-width:200px; }
+    .needs-select .section-sub{ text-align:center; margin-top:76px; font-size:.95rem; position:relative; z-index:4; }
+
+    /* chips en carrusel horizontal con barra */
+    .chips{
+      display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+      margin:30px -18px 0; padding:8px 18px 14px; scroll-padding:0 18px; scrollbar-width:none;
+    }
+    .chips::-webkit-scrollbar{ display:none; }
+    .chip{ flex:0 0 138px; min-height:160px; padding:20px 8px 14px; scroll-snap-align:start; }
+    .chip .t{ font-size:.8rem; margin-top:12px; }
+    .chip .s{ font-size:.66rem; margin-top:4px; }
+
+    .need-modules{ padding:30px 0 40px; }
+    .need-panel{ padding:28px 18px 26px; }
+    .need-txt > p{ font-size:.98rem; }
+    .vet-badge{ padding:9px 20px; }
+    .micro-faq{ grid-template-columns:1fr; }
+    .micro-faq div{ min-height:0; }
+    .need-ctas{ text-align:center; }
+
+    .mix-head .section-title{ font-size:1.8rem; }
+    .mix-head .section-sub{ font-size:.88rem; }
+    .mix-band{ margin:30px 0 0; }
+    .mix-lado{ padding:34px 18px; }
+    .mix-hum{ padding-bottom:140px; }
+    .mix-sec{ padding-top:140px; }
+    .mix-desc{ display:none; }
+    .mix-benef{ min-height:0; padding:11px 14px 11px 46px; font-size:.82rem; }
+    .mix-benef .ok{ left:14px; top:9px; }
+    .mix-bowl{ width:430px; transform:translate(-50%,-50%) rotate(90deg); }
+    .mix-foot{ padding-top:28px; }
+    .mix-foot .btn-primary{ flex-basis:auto; }
+
+    .wa-band{ padding:0 12px; }
+    .wa-band__inner{ flex-direction:column; gap:14px; border-radius:21px; background-size:340% 123%; background-position:11% 85%; padding:40px 22px 44px; text-align:center; }
+    .wa-band h2{ font-size:1.8rem; }
+    .wa-band__cta p{ font-size:1.1rem; }
+    .btn-wa{ font-size:1.05rem; padding:16px 30px; }
+
+    .why{ padding:40px 0 50px; }
+    .why-title{ font-size:1.6rem; color:var(--blue); }
+    .why-grid{
+      display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:14px;
+      margin:24px -18px 0; padding:4px 18px 10px; scroll-padding:0 18px; scrollbar-width:none;
+    }
+    .why-grid::-webkit-scrollbar{ display:none; }
+    .why-card{ flex:0 0 76%; min-height:150px; scroll-snap-align:center; }
+    /* puntos de los carruseles: el activo lleva borde azul oscuro */
+    .dots{ display:flex; gap:8px; justify-content:center; margin-top:12px; }
+    .dots button{ width:12px; height:12px; padding:0; border-radius:50%; background:var(--blue-light); border:1px solid var(--blue-light); }
+    .dots button.is-on{ border-color:var(--blue-dark); }
+
+
+  }
+  /* ---------- MIX FEEDING · card mobile (≤800px) ---------- */
+  .mix-mobile{ display:none; }
+  @media (max-width:800px){
+    .mix-band{ display:none; }
+    .mix-mobile{ display:block; }
+    .mix-card{
+      max-width:480px; margin:28px auto 0; background:var(--bg-capture); border-radius:18px;
+      padding:24px 18px 22px; text-align:center; box-shadow:var(--shadow);
+    }
+    .mix-card .guia{ font-size:1.15rem; padding-bottom:6px; margin-bottom:14px; }
+    .mix-card__title{ font-size:1.55rem; line-height:1.15; color:var(--blue-dark); }
+    .mix-card__title span{ color:var(--blue); }
+    .mix-card__bowl{ width:300px; height:auto; max-width:100%; margin:4px auto 0; }
+    .mix-legend{ display:flex; gap:18px; justify-content:center; margin:6px 0 14px; }
+    .mix-legend span{
+      display:inline-flex; align-items:center; gap:6px; font-size:.7rem; font-weight:900;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--blue-dark);
+    }
+    .mix-legend span::before{ content:""; width:8px; height:8px; border-radius:2px; }
+    .mix-legend .hum::before{ background:var(--blue-dark); }
+    .mix-legend .sec::before{ background:var(--yellow-soft); }
+    .mix-pills{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .mix-pills li{
+      position:relative; display:flex; align-items:center; min-height:40px; border-radius:10px;
+      padding:8px 10px 8px 36px; text-align:left; font-size:.78rem; font-weight:900; line-height:1.15;
+    }
+    .mix-pills li::before{
+      content:""; position:absolute; left:10px; top:50%; transform:translateY(-50%);
+      width:18px; height:18px; border-radius:50%; background:var(--blue) url("img/ico-check.svg") center/12px no-repeat;
+    }
+    .mix-pills .hum{ background:var(--blue-dark); color:var(--white); }
+    .mix-pills .sec{ background:var(--yellow-soft); color:var(--blue-dark); }
+    /* "Arma su combo mixto" pasa a link de texto; Ver húmedos / Ver secos lado a lado */
+    .mix-foot{ padding-top:22px; gap:12px; }
+    .mix-foot .btn-primary{
+      flex-basis:100%; background:none; box-shadow:none; padding:4px 0; font-size:1rem; color:var(--blue-dark);
+    }
+    .mix-foot .btn-primary:hover{ transform:none; box-shadow:none; text-decoration:underline; }
+    .mix-foot .btn-outline{ padding:13px 26px; }
+  }
+  /* ===== MOBILE (versión elegida, ex "v2") =====
+     Chips en grilla de 2 columnas sin bajada + "¿Por qué elegir Puppis?" 2x2. */
+  @media (max-width:600px){    .chips{ display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:visible; margin:28px 0 0; padding:0; }
+    .chip{
+      flex:none; min-height:60px; padding:10px 10px; display:grid; grid-template-columns:40px 1fr;
+      column-gap:10px; align-items:center; text-align:left; border-radius:14px;
+    }
+    .chip:hover{ transform:none; }
+    .chip .tile{ grid-row:span 2; width:40px; height:40px; border-radius:10px; }
+    .chip .tile img{ transform:scale(.72); }
+    .chip .tile{ grid-row:auto; }
+    .chip .t{ margin:0; font-size:.84rem; line-height:1.15; }
+    .chip .s{ display:none; } /* la bajada se ve en el módulo; acá suma alto sin ayudar a elegir */
+    .dots[data-for=".chips"], .dots[data-for=".why-grid"]{ display:none; }
+    /* Panel de cada chip en ~1 pantalla (01/12): antes medía 914–962px en 390px de ancho.
+       FAQ en acordeón (pregunta visible, respuesta al tocar), texto y lista más compactos. */
+    .need-panel{ padding:22px 16px 20px; }
+    .need-txt > p{ font-size:.92rem; line-height:1.45; margin-top:10px; }
+    .need-txt .check-list{ margin-top:14px; gap:8px; }
+    .check-list li{ font-size:.92rem; line-height:1.4; padding-left:28px; }
+    .check-list li::before{ width:18px; height:18px; background-size:12px; top:1px; }
+    .micro-faq{ gap:8px; margin-top:18px; }
+    .micro-faq div{ padding:12px 14px; }
+    .micro-faq b{ margin:0; font-size:.9rem; line-height:1.35; cursor:pointer; position:relative; padding-right:26px; }
+    .micro-faq b::after{
+      content:"+"; position:absolute; right:0; top:50%; transform:translateY(-50%);
+      width:20px; height:20px; border-radius:50%; background:var(--bg-soft); color:var(--blue-dark);
+      font-size:1rem; line-height:20px; text-align:center; font-weight:900;
+    }
+    .micro-faq .a{ display:none; margin-top:8px; font-size:.88rem; line-height:1.45; }
+    .micro-faq div.open .a{ display:block; }
+    .micro-faq div.open b::after{ content:"\2212"; }
+    .need-ctas{ margin-top:18px; }
+    .why-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:visible; margin:22px 0 0; padding:0; }
+    .why-card{ flex:none; min-height:0; padding:16px 8px 14px; }
+    .why-ic{ transform:scale(.85); margin-bottom:4px; }
+    .why-card b{ font-size:.82rem; }
+    .why-card p{ font-size:.68rem; }
+  }
+</style>
+</head>
+<body class="no-js">
+<main>
+
+<!-- =================== HERO =================== -->
+<section id="inicio" class="hero">
+  <div class="container">
+    <span class="hero__eyebrow">Sabemos qui&eacute;n manda en tu casa</span>
+    <!-- TODO: el H1 real de SEO va en la página nativa de VTEX; acá queda como título visual -->
+    <h1 class="hero__title">Todo para tu michi,<br><span class="text-yellow">en un solo lugar</span></h1>
+  </div>
+</section>
+
+<!-- =================== SELECTOR DE NECESIDADES =================== -->
+<section id="necesidades" class="needs-select">
+  <div class="container">
+    <img class="hero-cat" src="img/gato-bengala.webp" width="799" height="659" alt="" aria-hidden="true">
+
+    <div class="section-head center reveal">
+      <h2 class="section-title">¿Qué necesita<br><span class="text-blue-dark">tu gato?</span></h2>
+      <p class="section-sub center">Elige la situación que más se parece a la tuya y salta directo a la recomendación de nuestro equipo.</p>
+    </div>
+
+    <div class="chips" role="tablist" aria-label="Necesidades de tu gato">
+      <button class="chip is-active" role="tab" aria-selected="true" aria-controls="panel-urinario" data-tab="urinario">
+        <span class="tile"><img src="img/ico-hidratacion.svg" width="40" height="37" alt=""></span><span class="t">Problemas urinarios</span><span class="s">pH, hidratación y arenero</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-esterilizado" data-tab="esterilizado">
+        <span class="tile"><img src="img/ico-esterilizado.svg" width="32" height="41" alt=""></span><span class="t">Esterilizado</span><span class="s">dieta post-castración</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-peso" data-tab="peso">
+        <span class="tile"><img src="img/ico-peso.svg" width="30" height="38" alt=""></span><span class="t">Control de peso</span><span class="s">volver al peso ideal</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-ansioso" data-tab="ansioso">
+        <span class="tile"><img src="img/ico-ansioso.svg" width="43" height="41" alt=""></span><span class="t">Ansioso o estresado</span><span class="s">calma y enriquecimiento</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-pelo" data-tab="pelo">
+        <span class="tile"><img src="img/ico-pelo.svg" width="33" height="33" alt=""></span><span class="t">Bolas de pelo</span><span class="s">piel y pelaje</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-gatito" data-tab="gatito">
+        <span class="tile"><img src="img/ico-gatito.svg" width="53" height="52" alt=""></span><span class="t">Gatito nuevo</span><span class="s">kit de bienvenida</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-senior" data-tab="senior">
+        <span class="tile"><img src="img/ico-senior.svg" width="50" height="54" alt=""></span><span class="t">Senior 7+</span><span class="s">cuidados de edad</span>
+      </button>
+      <button class="chip" role="tab" aria-selected="false" aria-controls="panel-indoor" data-tab="indoor">
+        <span class="tile"><img src="img/ico-multigato.svg" width="48" height="52" alt=""></span><span class="t">Indoor / multigato</span><span class="s">apartamentos y convivencia</span>
+      </button>
+    </div>
+    <div class="dots" data-for=".chips" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- =================== MÓDULOS DE NECESIDAD =================== -->
+<section class="need-modules" id="modulos">
+  <div class="container">
+
+    <article class="need-panel" id="panel-urinario" role="tabpanel">
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Tu gato tiene<br><span class="text-blue-dark">problemas urinarios?</span></h2>
+        <p>Es una de las consultas veterinarias más frecuentes, sobre todo en machos castrados y gatos 100% indoor. La clave está en dos frentes: un alimento específico que cuide el pH de la orina y más hidratación en el día a día.</p>
+        <ul class="check-list">
+          <li><b>Alimento urinary</b> (seco o húmedo), siempre con indicación veterinaria.</li>
+          <li><b>Más agua:</b> una fuente bebedero aumenta el consumo diario.</li>
+          <li><b>Arenero siempre limpio</b>, con arena aglutinante de grano fino.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Qué alimento le doy a un gato con problemas urinarios?</b>Uno formulado urinary, siempre con indicación veterinaria: controla los minerales y el pH de la orina.</div>
+        <div><b>¿Cómo hago para que tome más agua?</b>Fuentes en movimiento, varios bebederos lejos de la comida y sumar alimento húmedo a la dieta.</div>
+      </div>
+      <!-- TODO: link real a la colección -->
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/urinary?map=c,ft" class="btn btn-primary btn-sm">Ver todo Urinario</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-esterilizado" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Acabas de esterilizar<br><span class="text-blue-dark">a tu gato?</span></h2>
+        <p>Después de la cirugía el metabolismo se vuelve más lento y baja el gasto de energía, por lo que aumenta el riesgo de sobrepeso y de problemas urinarios. El cambio de alimento es la variable que más impacto tiene a largo plazo.</p>
+        <ul class="check-list">
+          <li><b>Alimento "Sterilised"</b>, con menos calorías y cuidado urinario.</li>
+          <li><b>Porciones medidas</b>, no alimento a libre demanda.</li>
+          <li><b>Rutina de juego diaria</b> para compensar el menor gasto energético.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Engorda un gato por estar castrado?</b>No es automático: cambia el metabolismo, que gasta menos energía. Por eso conviene pasar a un alimento sterilised.</div>
+        <div><b>¿Cuándo empiezo con el alimento sterilised?</b>Desde la cirugía, según indicación de tu veterinario, y de por vida.</div>
+      </div>
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/esterilizado?map=c,ft" class="btn btn-primary btn-sm">Ver todo Esterilizados</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-peso" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Tu gato<br><span class="text-blue-dark">subi&oacute; de peso?</span></h2>
+        <p>El sobrepeso felino aumenta el riesgo de diabetes, problemas articulares y urinarios. La clave no es "darle menos": es un alimento light que mantenga la saciedad, porciones medidas y más estímulo para que se mueva.</p>
+        <ul class="check-list">
+          <li><b>Alimento Weight Control</b>, con más fibra y saciedad, menos calorías.</li>
+          <li><b>Porciones medidas</b> con vaso medidor o báscula de cocina.</li>
+          <li><b>Juego activo</b> antes de comer, para que gaste energía primero.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Cómo sé si mi gato tiene sobrepeso?</b>Deberías palpar sus costillas sin presionar fuerte y ver una cintura marcada al mirarlo desde arriba.</div>
+        <div><b>¿Cuánto debería bajar por semana?</b>La pérdida de peso debe ser progresiva, nunca por ayuno. Consulta el plan con tu veterinario.</div>
+      </div>
+      <!-- TODO CO: en CO no hay "light" por categoría (light c,c,ft = 2 productos). Uso búsqueda "weight" (7 productos al 02/12). Confirmar colección. -->
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/weight?map=c,ft" class="btn btn-primary btn-sm">Ver todo Control de Peso</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-ansioso" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Tu gato est&aacute;<br><span class="text-blue-dark">ansioso o estresado?</span></h2>
+        <p>Un trasteo, un animal nuevo en casa, ruidos fuertes o poco enriquecimiento pueden disparar ansiedad. Las señales más comunes: maullidos excesivos, esconderse, lamerse en exceso o marcar con orina fuera del arenero.</p>
+        <ul class="check-list">
+          <li><b>Difusor de feromonas</b> en la zona donde más tiempo descansa.</li>
+          <li><b>Enriquecimiento vertical:</b> rascadores y escondites en altura.</li>
+          <li><b>Rutina fija</b> de horarios de comida y de juego.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Por qué mi gato se esconde todo el día?</b>Suele ser miedo o estrés. Conviene buscar la causa: algún cambio reciente en la casa o la rutina.</div>
+        <div><b>¿Sirven las feromonas sintéticas?</b>Sí, imitan señales naturales de calma felina. El efecto se nota con uso continuo, al menos 4 semanas.</div>
+      </div>
+      <!-- TODO CO: en CO no existe gatos/accesorios/comportamiento ni hay feromonas en catálogo (02/12). Uso Rascadores y Gimnasios (enriquecimiento). Revisar el bullet de feromonas. -->
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/juguetes/rascadores-y-gimnasios" class="btn btn-primary btn-sm">Ver todo Bienestar y Calma</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-pelo" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Bolas de pelo<br><span class="text-blue-dark">por toda la casa?</span></h2>
+        <p>Al acicalarse, tu gato traga el pelo suelto, y en la muda estacional el problema se agrava. La combinación de cepillado regular con un alimento o suplemento específico reduce mucho los vómitos de bolas de pelo.</p>
+        <ul class="check-list">
+          <li><b>Cepillado 2 a 3 veces por semana</b>, diario en épocas de muda.</li>
+          <li><b>Alimento o pasta hairball</b>, con fibra que ayuda a eliminar el pelo.</li>
+          <li><b>Ácidos grasos omega</b> para un pelaje que se desprenda menos.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Cuántas veces por semana hay que cepillarlo?</b>2 a 3 veces en general, todos los días en las épocas de muda estacional.</div>
+        <div><b>¿La pasta de malta es necesaria siempre?</b>Ayuda a eliminar el pelo tragado. Es especialmente útil en gatos de pelo largo o semilargo.</div>
+      </div>
+      <!-- TODO CO: Cepillos y Peines tiene 3 productos; uso búsqueda "hairball" (8 productos al 02/12). Confirmar colección. -->
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/hairball?map=c,ft" class="btn btn-primary btn-sm">Ver todo Cuidado del Pelaje</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-gatito" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Llega un gatito<br><span class="text-blue-dark">nuevo a casa?</span></h2>
+        <p>Las primeras semanas definen hábitos de por vida. Un alimento kitten de mayor densidad calórica, un arenero accesible y un espacio propio ayudan a que se adapte sin sobresaltos.</p>
+        <ul class="check-list">
+          <li><b>Alimento kitten</b>, con más proteína y calcio para el crecimiento.</li>
+          <li><b>Arenero de bordes bajos</b> con arena suave para sus patitas.</li>
+          <li><b>Primera consulta veterinaria</b> y plan de vacunación.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Hasta qué edad se le da alimento kitten?</b>Aproximadamente hasta los 12 meses, según la raza y el tamaño del gato.</div>
+        <div><b>¿Qué necesita el primer día en casa?</b>El kit esencial: comida, agua, arenero, un rincón tranquilo y mucha paciencia.</div>
+      </div>
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/kitten?map=c,ft" class="btn btn-primary btn-sm">Ver todo Gatitos</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-senior" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Tu gato<br><span class="text-blue-dark">ya es senior?</span></h2>
+        <p>A partir de los 7 años el metabolismo baja y suelen aparecer molestias articulares. Los alimentos con antioxidantes y una digestión más suave acompañan mejor esta etapa, junto con algunos ajustes en la casa.</p>
+        <ul class="check-list">
+          <li><b>Alimento senior</b>, de fácil digestión y cuidado articular.</li>
+          <li><b>Comederos y bebederos elevados</b>, para que le cueste menos esfuerzo.</li>
+          <li><b>Controles veterinarios</b> cada 6 meses a partir de esta edad.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Cómo sé si le duelen las articulaciones?</b>Le cuesta saltar, evita las alturas que antes usaba y se acicala menos.</div>
+        <div><b>¿Cada cuánto llevarlo al veterinario?</b>Cada 6 meses a partir de los 7 años, para detectar a tiempo cualquier molestia.</div>
+      </div>
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/senior?map=c,ft" class="btn btn-primary btn-sm">Ver todo Senior</a></div>
+    </article>
+
+    <article class="need-panel" id="panel-indoor" role="tabpanel" hidden>
+      <img class="need-cat" src="img/gato-gris.webp" width="588" height="470" alt="" aria-hidden="true">
+      <div class="need-txt">
+        <h2>&iquest;Vives en un apartamento<br><span class="text-blue-dark">con uno o varios gatos?</span></h2>
+        <p>La vida 100% puertas adentro necesita más estímulo y espacio propio por gato. En hogares multigato, la clave es evitar la competencia por recursos: comida, arenero y rascadores para todos.</p>
+        <ul class="check-list">
+          <li><b>Un arenero por gato + uno extra</b>, en zonas distintas de la casa.</li>
+          <li><b>Rascadores y perchas</b> repartidos en varios ambientes.</li>
+          <li><b>Alimento Indoor</b>, con control de bolas de pelo y de peso.</li>
+        </ul>
+      </div>
+      <div class="micro-faq">
+        <div><b>¿Cuántos areneros necesito si tengo 2 gatos?</b>La regla es areneros = gatos + 1, ubicados en zonas distintas para evitar tensiones.</div>
+        <div><b>¿Los gatos indoor necesitan alimento diferente?</b>Sí, fórmulas con menos calorías y control de bolas de pelo por su menor actividad física.</div>
+      </div>
+      <div class="need-ctas"><a href="https://www.puppis.com.co/gatos/indoor?map=c,ft" class="btn btn-primary btn-sm">Ver todo Indoor y Multigato</a></div>
+    </article>
+
+  </div>
+</section>
+
+<!-- =================== MIX FEEDING =================== -->
+<section class="mix">
+  <div class="container mix-head">
+    <span class="guia">Guía rápida</span>
+    <h2 class="section-title">¿Seco o húmedo?<br><span class="text-blue-dark">Mix feeding: lo mejor de ambos mundos</span></h2>
+    <p class="section-sub center">No hace falta elegir uno solo: combinarlos suma los beneficios de los dos formatos.</p>
+  </div>
+  <div class="container">
+    <div class="mix-band reveal">
+      <div class="mix-lado mix-hum">
+        <span class="mix-cab">Alimento húmedo</span>
+        <div class="mix-benef"><span class="ok"></span><b>Mayor hidratación</b><span class="mix-desc"> — aporta el agua esencial para la salud renal y urinaria.</span></div>
+        <div class="mix-benef"><span class="ok"></span><b>Mayor palatabilidad</b><span class="mix-desc"> — la variedad que hace que disfrute más cada comida.</span></div>
+        <div class="mix-benef"><span class="ok"></span><b>Fácil de comer</b><span class="mix-desc"> — ideal para gatitos, senior o gatos con piezas dentales delicadas.</span></div>
+      </div>
+      <div class="mix-centro" aria-hidden="true"></div>
+      <div class="mix-lado mix-sec">
+        <span class="mix-cab">Alimento seco</span>
+        <div class="mix-benef"><span class="ok"></span><b>Salud dental</b><span class="mix-desc"> — la croqueta ayuda a mantener dientes limpios y fuertes.</span></div>
+        <div class="mix-benef"><span class="ok"></span><b>Control de peso</b><span class="mix-desc"> — porciones fáciles de medir para una dieta equilibrada.</span></div>
+        <div class="mix-benef"><span class="ok"></span><b>Más práctico</b><span class="mix-desc"> — no necesita nevera y se mantiene fresco todo el día en el plato.</span></div>
+      </div>
+      <img class="mix-bowl" src="img/bowl-mix.webp" width="447" height="250" alt="Plato con alimento húmedo y seco para gatos">
+    </div>
+  </div>
+  <!-- Versión mobile (≤800px) del bloque: card única con plato, leyenda y beneficios en 2 columnas -->
+  <div class="container mix-mobile">
+    <div class="mix-card">
+      <span class="guia">Alimentación mixta</span>
+      <h3 class="mix-card__title">Húmedo + seco:<br><span>Un plato más completo</span></h3>
+      <img class="mix-card__bowl" src="img/bowl-mix.webp" width="447" height="250" alt="Plato con alimento húmedo y seco para gatos" loading="lazy">
+      <div class="mix-legend" aria-hidden="true"><span class="hum">Húmedo</span><span class="sec">Seco</span></div>
+      <ul class="mix-pills">
+        <li class="hum">Hidratación extra</li><li class="sec">Salud dental</li>
+        <li class="hum">Más sabor</li><li class="sec">Control de peso</li>
+        <li class="hum">Fácil de comer</li><li class="sec">Más práctico</li>
+      </ul>
+    </div>
+  </div>
+  <!-- TODO: links reales -->
+  <div class="container mix-foot">
+    <a href="https://www.puppis.com.co/gato" class="btn btn-primary">Arma su combo mixto</a>
+    <a href="https://www.puppis.com.co/gatos/alimentos/alimento-humedo" class="btn btn-outline">Ver húmedos</a>
+    <a href="https://www.puppis.com.co/gatos/alimentos/alimento-seco" class="btn btn-outline">Ver secos</a>
+  </div>
+</section>
+
+<!-- =================== BANDA WHATSAPP (reemplaza el quiz) =================== -->
+<section class="wa-band" id="whatsapp">
+  <div class="wa-band__inner">
+    <h2>¿No sabes<br>qué necesita?</h2>
+    <div class="wa-band__cta">
+      <p>¿Prefieres hablar con alguien?</p>
+      <!-- TODO: confirmar número y mensaje -->
+      <a href="https://wa.me/573058182491?text=Hola%2C%20quiero%20asesoramiento%20para%20mi%20gato" target="_blank" rel="noopener" class="btn btn-wa">Hablar por WhatsApp <br class="mobile-only">con un experto</a>
+    </div>
+  </div>
+</section>
+
+<!-- =================== POR QUÉ PUPPIS =================== -->
+<section class="why" id="por-que-puppis">
+  <div class="container">
+    <img class="why-cat" src="img/gato-siames.webp" width="553" height="464" alt="" aria-hidden="true">
+    <h2 class="why-title reveal">¿Por qué elegir Puppis?</h2>
+    <div class="why-grid">
+      <a class="why-card" href="https://www.puppis.com.co/formas-de-entrega">
+        <div class="why-ic"><img src="img/ico-domicilio.svg" width="56" height="57" alt=""></div>
+        <b>Formas de entrega</b><p>Elige cómo y cuándo recibirlo</p>
+      </a>
+      <a class="why-card" href="https://www.puppis.com.co/nuestras-sucursales">
+        <div class="why-ic"><img src="img/ico-whatsapp-card.png" width="57" height="57" alt=""></div>
+        <b>Ventas por Whatsapp</b><p>Elige tu sucursal y haz tu pedido</p>
+      </a>
+      <a class="why-card" href="https://www.puppis.com.co/envio-programado">
+        <div class="why-ic why-ic--circle why-ic--programado"><span><img src="img/ico-programado.svg" alt=""></span></div>
+        <b>Envío programado</b><p>Tú tienes el control</p>
+      </a>
+      <a class="why-card" href="https://www.puppis.com.co/club-beneficios">
+        <div class="why-ic why-ic--club"><img src="img/logo-puppis-club.png" width="66" height="59" alt=""></div>
+        <b>Puppis Club</b><p>Beneficios y descuentos exclusivos</p>
+      </a>
+    </div>
+    <div class="dots" data-for=".why-grid" aria-hidden="true"></div>
+
+  </div>
+</section>
+
+<!-- =================== MÁS VENDIDOS =================== -->
+
+</main>
+
+<script>
+(function(){
+  document.body.classList.remove('no-js');
+  var enIframe = window.parent !== window;
+
+  /* ---- Links: salir del iframe ---- */
+  document.querySelectorAll('a[href]').forEach(function(a){
+    var h = a.getAttribute('href');
+    if (h.charAt(0) === '#' || a.hasAttribute('target')) return;
+    a.setAttribute('target', '_top');
+  });
+
+  /* ---- Scroll a un elemento (pide al padre si está embebido) ---- */
+  /* El padre (GTM) confirma que escucha con 'puppis-gatos:ack'. Sin eso, scroll nativo. */
+  var padreEscucha = false;
+  window.addEventListener('message', function(e){ if (e.data && e.data.type === 'puppis-gatos:ack') padreEscucha = true; });
+  function irA(el){
+    /* Embebido: siempre le pide el scroll al padre (GTM). Antes esperaba el 'ack', pero en mobile
+       el ack podía llegar antes de que cargara el iframe y se perdía → el chip no scrolleaba. */
+    if (enIframe) {
+      var top = el.getBoundingClientRect().top + window.pageYOffset;
+      /* Mobile/tablet: el header de VTEX mide ~60px y GTM descuenta 90 → sumado al padding de la sección,
+         el panel quedaba ~50px abajo y asomaba la última fila de chips. Ahí apuntamos al panel visible,
+         para que quede ~16px debajo del header. Desktop (header ~120px) sigue igual. */
+      if (window.innerWidth < 1025) {
+        var panel = el.querySelector('.need-panel:not([hidden])');
+        if (panel) top = panel.getBoundingClientRect().top + window.pageYOffset - 14;
+      }
+      window.parent.postMessage({ type: 'puppis-gatos:scroll', top: top }, '*');
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ---- Micro-FAQ: la respuesta va en un span para poder plegarla en mobile (acordeón) ---- */
+  document.querySelectorAll('.micro-faq > div').forEach(function(box){
+    var q = box.querySelector('b'); if (!q) return;
+    var a = document.createElement('span'); a.className = 'a';
+    while (q.nextSibling) a.appendChild(q.nextSibling);
+    box.appendChild(a);
+    q.setAttribute('role','button'); q.setAttribute('tabindex','0'); q.setAttribute('aria-expanded','false');
+    function toggle(){ var o = box.classList.toggle('open'); q.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    q.addEventListener('click', toggle);
+    q.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+
+  /* ---- Tabs de necesidades ---- */
+  var chips = document.querySelectorAll('.chip');
+  var panels = document.querySelectorAll('.need-panel');
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var target = chip.getAttribute('data-tab');
+      chips.forEach(function(c){ c.classList.remove('is-active'); c.setAttribute('aria-selected','false'); });
+      chip.classList.add('is-active'); chip.setAttribute('aria-selected','true');
+      panels.forEach(function(p){ p.hidden = (p.id !== 'panel-' + target); });
+      irA(document.getElementById('modulos'));
+    });
+  });
+
+  /* ---- Puntos de carruseles mobile (chips y por qué Puppis) ---- */
+  document.querySelectorAll('.dots[data-for]').forEach(function(box){
+    var track = document.querySelector(box.getAttribute('data-for'));
+    if (!track) return;
+    var n = track.children.length, btns = [];
+    for (var i = 0; i < n; i++){
+      var b = document.createElement('button');
+      b.type = 'button'; b.tabIndex = -1;
+      (function(k){ b.addEventListener('click', function(){
+        var max = track.scrollWidth - track.clientWidth;
+        track.scrollTo({ left: n > 1 ? max * k / (n - 1) : 0, behavior: 'smooth' });
+      }); })(i);
+      box.appendChild(b); btns.push(b);
+    }
+    function marcar(){
+      var max = track.scrollWidth - track.clientWidth;
+      var idx = max > 0 ? Math.round(track.scrollLeft / max * (n - 1)) : 0;
+      btns.forEach(function(b, k){ b.classList.toggle('is-on', k === idx); });
+    }
+    track.addEventListener('scroll', marcar, { passive: true });
+    window.addEventListener('resize', marcar);
+    marcar();
+  });
+
+  /* ---- Reveal al scroll ---- */
+  var els = document.querySelectorAll('.reveal');
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('is-visible'); }); }, 4000);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  /* ---- Altura automática del iframe ---- */
+  if (enIframe) {
+    var ultimo = 0;
+    function avisar(){
+      var h = Math.ceil(document.body.getBoundingClientRect().height); /* body y no documentElement: este último nunca baja del alto del iframe, así que no achicaba */
+      if (Math.abs(h - ultimo) < 2) return;
+      ultimo = h;
+      window.parent.postMessage({ type: 'puppis-gatos:height', height: h }, '*');
+    }
+    window.addEventListener('load', avisar);
+    window.addEventListener('resize', avisar);
+    document.addEventListener('click', function(){ setTimeout(avisar, 50); }, true);
+    if (window.ResizeObserver) new ResizeObserver(avisar).observe(document.body);
+    /* Si GTM carga después del primer aviso, al recibir el ack se reenvía la altura */
+    window.addEventListener('message', function(e){ if (e.data && e.data.type === 'puppis-gatos:ack') { ultimo = 0; avisar(); } });
+  }
+})();
+</script>
+</body>
+</html>
